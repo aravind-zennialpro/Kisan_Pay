@@ -1,0 +1,13 @@
+{
+  "name": "KISAN PAY",
+  "description": "A comprehensive tool for farmers and dealers to calculate crop sale payments with transparency, featuring OCR receipt processing and role-based management.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "OCR",
+    "Authentication",
+    "Real-time Database"
+  ]
+}

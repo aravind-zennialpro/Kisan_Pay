@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", sans-serif;
+  
+  --color-primary: #10B981;
+  --color-primary-dark: #059669;
+  --color-secondary: #3B82F6;
+  --color-accent: #3B82F6;
+  --color-background: #F0F4F2;
+  --color-foreground: #1F2937;
+  --color-muted: #6B7280;
+  --color-border: #E5E7EB;
+  
+  --shadow-theme: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg-theme: 0 10px 25px -5px rgba(16, 185, 129, 0.3);
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-extrabold tracking-tight;
+  }
+}
+
+.glass-card {
+  @apply bg-white border border-border rounded-[20px] shadow-theme;
+}
+
+.summary-card {
+  @apply bg-linear-to-br from-[#10B981] to-[#3B82F6] text-white p-8 rounded-[24px] shadow-lg-theme;
+}
+
+.btn-primary {
+  @apply bg-primary hover:bg-primary-dark text-white font-bold py-4 px-6 rounded-[14px] transition-all active:scale-95 shadow-md;
+}
+
+.btn-outline {
+  @apply bg-white border-2 border-border text-foreground font-bold py-4 px-6 rounded-[14px] transition-all hover:bg-slate-50 active:scale-95;
+}
+
+.input-field {
+  @apply w-full bg-white border border-border rounded-[12px] py-3 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all;
+}
+
+.calc-row {
+  @apply flex justify-between py-3 border-b border-dashed border-border text-[15px];
+}
+
+.calc-row:last-child {
+  @apply border-b-0 font-bold text-primary-dark;
+}

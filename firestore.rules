@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, name, email, mobile, role (farmer|dealer), createdAt
+    //
+    // Collection: dealerRules
+    // Fields: dealerUid, labourRatePerBag, deductions (low, mid, high), updatedAt
+    //
+    // Collection: calculations
+    // Fields: uid, dealerUid, cropName, totalWeight, rate, bags, deductionApplied, 
+    //         finalWeight, totalAmount, cashCut, labourCharges, tractorCharges, 
+    //         finalPayable, receiptUrl, createdAt
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'role']) &&
+             data.uid == request.auth.uid &&
+             data.role in ['farmer', 'dealer'] &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100;
+    }
+
+    function isValidCalculation(data) {
+      return data.keys().hasAll(['uid', 'totalWeight', 'rate', 'finalPayable', 'createdAt']) &&
+             data.uid == request.auth.uid &&
+             data.totalWeight is number && data.totalWeight > 0 &&
+             data.rate is number && data.rate > 0 &&
+             data.finalPayable is number;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+              (request.auth.token.email == "bhairocky221@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated(); // Allow reading profiles for transparency/lookup
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role;
+    }
+
+    match /dealerRules/{dealerId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && 
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'dealer' &&
+                    dealerId == request.auth.uid;
+    }
+
+    match /calculations/{calcId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.uid || request.auth.uid == resource.data.dealerUid || isAdmin());
+      allow create: if isAuthenticated() && isValidCalculation(request.resource.data);
+      allow update, delete: if false; // Calculations should be immutable for transparency
+    }
+  }
+}

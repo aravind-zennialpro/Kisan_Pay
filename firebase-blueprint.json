@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information and role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "mobile": { "type": "string" },
+        "role": { "type": "string", "enum": ["farmer", "dealer"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role"]
+    },
+    "DealerRules": {
+      "title": "Dealer Rules",
+      "description": "Custom deduction and labour rules for a dealer",
+      "type": "object",
+      "properties": {
+        "dealerUid": { "type": "string" },
+        "labourRatePerBag": { "type": "number" },
+        "deductions": {
+          "type": "object",
+          "properties": {
+            "low": { "type": "number", "description": "< 50 bags" },
+            "mid": { "type": "number", "description": "50-100 bags" },
+            "high": { "type": "number", "description": "> 100 bags" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dealerUid", "labourRatePerBag", "deductions"]
+    },
+    "Calculation": {
+      "title": "Calculation",
+      "description": "Record of a crop payment calculation",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Farmer UID" },
+        "dealerUid": { "type": "string", "description": "Dealer UID if applicable" },
+        "cropName": { "type": "string" },
+        "totalWeight": { "type": "number" },
+        "rate": { "type": "number" },
+        "bags": { "type": "number" },
+        "deductionApplied": { "type": "number" },
+        "finalWeight": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "cashCut": { "type": "number" },
+        "labourCharges": { "type": "number" },
+        "tractorCharges": { "type": "number" },
+        "finalPayable": { "type": "number" },
+        "receiptUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "totalWeight", "rate", "finalPayable", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/dealerRules/{dealerId}": {
+      "schema": "DealerRules",
+      "description": "Dealer specific calculation rules"
+    },
+    "/calculations/{calcId}": {
+      "schema": "Calculation",
+      "description": "History of calculations"
+    }
+  }
+}
